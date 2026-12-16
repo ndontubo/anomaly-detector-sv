@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Verilator / simulation output
+obj_dir/
+*.vcd
+*.fst
+sim_build/
+results.xml
+
+# Generated data (rebuild these from the scripts)
+data/*.npy
+data/step1_out/
+data/*_out/
+
+# The raw dataset (download it, see README)
+data/*.csv
+
+# macOS
+.DS_Store
