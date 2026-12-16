@@ -1,0 +1,52 @@
+{
+  "detector": "SGM105211",
+  "n_spectra": 7077,
+  "mean_rate": 27.48438603928218,
+  "train_rows": [
+    0,
+    2047
+  ],
+  "test_rows": [
+    2048,
+    3071
+  ],
+  "train_epoch": [
+    1508705409,
+    1508707584
+  ],
+  "test_epoch": [
+    1508707585,
+    1508708672
+  ],
+  "calibration_keV": {
+    "slope": 2.6121788430702253,
+    "offset": -47.178887992844736,
+    "centroids": {
+      "Bi-214 609": 250.44904897501567,
+      "Bi-214 1120": 449.1592896866874,
+      "K-40 1461": 575.9309196160112
+    }
+  },
+  "sigma_reasoning": "D3S <7% FWHM @662 keV, sqrt(E) scaling to ch 100 (214 keV): FWHM 26.3 keV -> sigma 4.3 ch",
+  "sigma_ch": 4.3,
+  "source": {
+    "rate": 20.0,
+    "center_ch_1based": 100,
+    "test_seconds": [
+      512,
+      1023
+    ],
+    "seed": 20201031,
+    "injected_mean": 20.11328125
+  },
+  "scaling": {
+    "rule": "fixed gain, saturate at 255, no time sum",
+    "gain": 16
+  },
+  "band_check": {
+    "counts_per_s_before": 2.056640625,
+    "counts_per_s_after": 20.69140625,
+    "ch100_pixel_before": 1.875,
+    "ch100_pixel_after": 32.0625
+  }
+}
