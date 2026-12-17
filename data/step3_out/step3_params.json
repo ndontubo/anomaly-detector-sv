@@ -1,0 +1,97 @@
+{
+  "window": 16,
+  "stride_channel": 4,
+  "stride_time": 4,
+  "vector_bytes": 256,
+  "window_order": "time position outer, channel position inner",
+  "flatten_order": "one second at a time: byte k = pixel (row0 + k % 16, sec0 + k // 16)",
+  "label_rule": {
+    "anomaly": "covers channel 100 (row 99) and fully inside test seconds 512-1023",
+    "excluded": "covers channel 100, only partly inside the source seconds; not scored",
+    "background": "everything else; all training windows"
+  },
+  "train": {
+    "image": [
+      1024,
+      2048
+    ],
+    "positions": [
+      253,
+      509
+    ],
+    "n_vectors": 128777,
+    "all_zero": 61986,
+    "unique": 44032
+  },
+  "test": {
+    "image": [
+      1024,
+      1024
+    ],
+    "positions": [
+      253,
+      253
+    ],
+    "n_vectors": 64009,
+    "all_zero": 30872,
+    "unique": 22468
+  },
+  "labels": {
+    "anomaly": 500,
+    "excluded": 12,
+    "background": 63497
+  },
+  "anomaly_row0": [
+    84,
+    88,
+    92,
+    96
+  ],
+  "anomaly_channels_1based": [
+    [
+      85,
+      100
+    ],
+    [
+      89,
+      104
+    ],
+    [
+      93,
+      108
+    ],
+    [
+      97,
+      112
+    ]
+  ],
+  "excluded_sec0": [
+    500,
+    504,
+    508
+  ],
+  "source_counts_per_window": {
+    "anomaly_mean": 251.826,
+    "excluded_mean": 125.16666666666667,
+    "background_mean": 0.5575853977353261,
+    "background_with_any": 808,
+    "by_channel_start_full_source": {
+      "73-88": 1.7,
+      "77-92": 14.2,
+      "81-96": 67.1,
+      "85-100": 178.6,
+      "89-104": 274.6,
+      "93-108": 300.1,
+      "97-112": 254.1,
+      "101-116": 142.9,
+      "105-120": 45.4,
+      "109-124": 7.3,
+      "113-128": 0.5
+    },
+    "injected_total": 10298
+  },
+  "flatten_check": {
+    "train": true,
+    "test": true
+  }
+}
