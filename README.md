@@ -65,7 +65,3 @@ Reproduce:
 
 ### Next
 Phase 4: NeuroMem reference model in Python.
-
-![Summed background spectrum](docs/figures/1_summed_spectrum.png)
-![Raw image, first 1024 s](docs/figures/4_raw_image.png)
-![Step 2 test image: source band at channel 100 from second 512](docs/figures/step2_test_image.png)
