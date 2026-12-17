@@ -33,4 +33,39 @@ Reproduce:
 
 ![Summed background spectrum](docs/figures/1_summed_spectrum.png)
 ![Raw image, first 1024 s](docs/figures/4_raw_image.png)
+
+### Phase 2: Images and source injection (complete)
+- Images are channels (rows) × seconds (columns), one pixel per channel per second, overflow channel zeroed.
+- Training image: SGM105211 spectra 1–2,048. Test image: spectra 2,049–3,072 (contiguous, no overlap).
+- Energy calibration from background lines (Bi-214 609 and 1120 keV, K-40 1461 keV): E ≈ 2.61 × channel − 47 keV, so channel 100 ≈ 214 keV.
+- Source width: σ = 4.3 channels, from the D3S spec (< 7% FWHM at 662 keV) scaled as √E to 214 keV.
+- Simulated source: Poisson(20) counts per second placed at round(Normal(100, 4.3)), added only to test seconds 512–1023 (seed 20201031).
+- 8-bit scaling: fixed gain ×16 (4-bit left shift), saturating at 255, no summing over time. Largest power-of-2 gain with no saturated pixels.
+- Check: counts in channels 92–107 rise from 2.06 to 20.69 counts/s after second 512, and the channel-100 pixel mean rises from 1.9 to 32.1.
+
+Reproduce:
+
+    python model/step2_build_images.py data/S1_Table.csv --out data/step2_out
+
+![Step 2 test image: source band at channel 100 from second 512](docs/figures/step2_test_image.png)
+
+### Phase 3: Windows and labels (complete)
+- 16×16 windows at stride 4 along channel and time. Each window flattens to one 256-byte vector, the size of one CM1K neuron's memory.
+- Training: 128,777 vectors (253 channel × 509 time positions). Test: 64,009 vectors (253 × 253).
+- Flatten order: one second at a time (byte k = pixel (row0 + k mod 16, sec0 + k div 16)). It doesn't change L1 distances and fixes the byte order for the RTL.
+- Labels: **anomaly** = window covers channel 100 and lies fully in test seconds 512–1023 (500 windows). Windows over channel 100 that only partly overlap the source time are **not scored** (12). Everything else is **background** (63,497).
+- Flatten check passed: rebuilt windows match the image exactly.
+- Note for calibration: the windows next to channel 100 (starting at channels 81 and 101) are labelled background but still catch source counts, which can raise the false positive rate.
+
+Reproduce:
+
+    python model/step3_windows.py --in data/step2_out --out data/step3_out
+
+![Step 3 test windows: labels and source counts per window](docs/figures/step3_test_windows.png)
+
+### Next
+Phase 4: NeuroMem reference model in Python.
+
+![Summed background spectrum](docs/figures/1_summed_spectrum.png)
+![Raw image, first 1024 s](docs/figures/4_raw_image.png)
 ![Step 2 test image: source band at channel 100 from second 512](docs/figures/step2_test_image.png)
