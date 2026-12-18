@@ -63,5 +63,33 @@ Reproduce:
 
 ![Step 3 test windows: labels and source counts per window](docs/figures/step3_test_windows.png)
 
+### Phase 4: NeuroMem reference model (complete)
+- `model/neuromem.py` is a Python model of the CM1K (NeuroMem) neuron chain and the golden reference for the RTL. It uses the CM1K's integer widths: 256-byte prototypes, 16-bit distance and AIF, 15-bit category with bit 15 as the degenerate flag. Neuron IDs start at 1.
+- Rules, from IBM's ZISC patent US5621863 (FIG. 15) and the CM1K Hardware User's Manual v4.0.3:
+  - A neuron fires when its L1 distance D < AIF (strict).
+  - Learning with category C: if a firing neuron has category C, nothing is stored. Otherwise the next free neuron stores the vector with AIF = min(MaxIF, smallest distance among the firing neurons).
+  - Firing neurons of another category shrink to AIF = D. An AIF never goes below MinIF; reaching it sets the degenerate flag.
+  - Category 0 never stores a neuron; it only shrinks firing ones.
+  - Winner = smallest distance, then lowest category, then lowest neuron ID. The last step is our choice: the manuals leave exact ties open.
+  - Defaults MinIF = 2 and MaxIF = 0x4000. Anomaly = no neuron fired.
+- With background-only training there is one category, so nothing ever shrinks and every neuron gets AIF = MaxIF. MaxIF is the only setting that matters for this experiment.
+- `model/test_neuromem.py`: 27 unit tests on 4-byte vectors that can be checked by hand (strict firing edge, no uint8 wraparound, Dmin from firing neurons only, MinIF floor, both tie rules, full chain, training order). All pass.
+- `model/step4_smoke.py` runs the model on the Phase 3 vectors in their saved order. Training skips repeated windows (44,032 distinct of 128,777), which leaves identical neurons when there is one category; checked against learning every window up to a full 1,024-neuron chain.
+- Smoke runs (MaxIF is a guess here; Phase 5 tunes it):
+
+| MaxIF | Neurons | TPR | FPR |
+| --- | --- | --- | --- |
+| 3000 | 1 | 99.40% (497/500) | 0.01% (7/63,497) |
+| 400 | 1,024 (chain full) | 100% (500/500) | 8.72% (5,540/63,497) |
+| Paper | 239 | 99.80% | 0.08% |
+
+- At MaxIF 3000 only one neuron is stored: the all-zero window from the channels below the detector threshold. With gain 16, a window's distance from zero is 16 × its counts, so this neuron acts as a count threshold (about 187 counts) and already beats the paper's FPR. At MaxIF 400 the chain fills early, so those rates are not meaningful. The paper's 239 neurons lie between the two.
+
+Reproduce:
+
+    python -m pytest model/test_neuromem.py -v
+    python model/step4_smoke.py --maxif 3000
+    python model/step4_smoke.py --maxif 400 --check 20000 --out data/step4_out_maxif400
+
 ### Next
-Phase 4: NeuroMem reference model in Python.
+Phase 5: tune MaxIF to about 239 neurons and compare TPR and FPR with the paper.

@@ -14,7 +14,7 @@ results.xml
 # Generated data (rebuild these from the scripts)
 data/*.npy
 data/step1_out/
-data/*_out/
+data/*_out*/
 
 # The raw dataset (download it, see README)
 data/*.csv
