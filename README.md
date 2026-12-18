@@ -68,14 +68,14 @@ Reproduce:
 - Rules, from IBM's ZISC patent US5621863 (FIG. 15) and the CM1K Hardware User's Manual v4.0.3:
   - A neuron fires when its L1 distance D < AIF (strict).
   - Learning with category C: if a firing neuron has category C, nothing is stored. Otherwise the next free neuron stores the vector with AIF = min(MaxIF, smallest distance among the firing neurons).
-  - Firing neurons of another category shrink to AIF = D. An AIF never goes below MinIF; reaching it sets the degenerate flag.
-  - Category 0 never stores a neuron; it only shrinks firing ones.
+  - Firing neurons of another category AIF reduce their AIF value to equal D. An AIF never goes below MinIF; reaching it sets the degenerate flag.
+  - Category 0 never stores a neuron; it only reduces the AIF value of firing nuerons.
   - Winner = smallest distance, then lowest category, then lowest neuron ID. The last step is our choice: the manuals leave exact ties open.
   - Defaults MinIF = 2 and MaxIF = 0x4000. Anomaly = no neuron fired.
-- With background-only training there is one category, so nothing ever shrinks and every neuron gets AIF = MaxIF. MaxIF is the only setting that matters for this experiment.
+- With background-only training there is one category, so no AIF value ever reduces and thus it will always be MaxIF; thus, MaxIF is the only setting that matters for this experiment.
 - `model/test_neuromem.py`: 27 unit tests on 4-byte vectors that can be checked by hand (strict firing edge, no uint8 wraparound, Dmin from firing neurons only, MinIF floor, both tie rules, full chain, training order). All pass.
 - `model/step4_smoke.py` runs the model on the Phase 3 vectors in their saved order. Training skips repeated windows (44,032 distinct of 128,777), which leaves identical neurons when there is one category; checked against learning every window up to a full 1,024-neuron chain.
-- Smoke runs (MaxIF is a guess here; Phase 5 tunes it):
+- Test runs with differnet MaxIF guessed values in order to observe TPR and FPR:
 
 | MaxIF | Neurons | TPR | FPR |
 | --- | --- | --- | --- |
