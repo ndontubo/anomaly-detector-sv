@@ -1,0 +1,61 @@
+{
+  "name": "baseline",
+  "built": "2026-12-23 10:46:30",
+  "command": "python model/step5_test_scripts/build_variant.py baseline",
+  "request": {
+    "step2": [],
+    "step3": [],
+    "test_only": false,
+    "csv": "data/S1_Table.csv",
+    "train_from": null
+  },
+  "step2_settings": {
+    "detector": "SGM105211",
+    "order": "time",
+    "zero_overflow": true,
+    "offset": 0,
+    "n_train": 2048,
+    "n_test": 1024,
+    "source_model": "poisson",
+    "rate": 20.0,
+    "center": 100,
+    "sigma": 4.3,
+    "seed": 20201031,
+    "src_start": 512,
+    "src_stop": 1024,
+    "convert": "auto"
+  },
+  "step3_settings": {
+    "window": 16,
+    "stride": 4,
+    "train_stride": 4,
+    "time_rule": "full",
+    "source_row": 99,
+    "source_seconds": [
+      512,
+      1023
+    ],
+    "step2": "data/variants/baseline/step2",
+    "train_saved": true
+  },
+  "gain": 16,
+  "conversion": "fixed gain, saturate at 255, no time sum",
+  "mean_rate": 27.48,
+  "n_spectra": 7077,
+  "sigma_ch": 4.3,
+  "injected_mean_per_s": 20.11,
+  "labels": {
+    "anomaly": 500,
+    "excluded": 12,
+    "background": 63497
+  },
+  "train_vectors": 128777,
+  "train_unique": 44032,
+  "test_vectors": 64009,
+  "train_check": null,
+  "flatten_check": {
+    "train": true,
+    "test": true
+  },
+  "seconds": 4.4
+}

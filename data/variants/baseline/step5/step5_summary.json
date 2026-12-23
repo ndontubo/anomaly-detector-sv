@@ -1,0 +1,69 @@
+{
+  "paper": {
+    "neurons": 239,
+    "tpr": 99.8,
+    "fpr": 0.08
+  },
+  "input": "data/variants/baseline",
+  "step2": "data/variants/baseline/step2",
+  "gain": 16,
+  "gain_note": "fixed gain 16 (fixed gain, saturate at 255, no time sum)",
+  "vec_len": 256,
+  "minif": 2,
+  "chain": 1024,
+  "n_test": {
+    "anomaly": 500,
+    "background": 63497,
+    "background_with_source": 808,
+    "not_scored": 12
+  },
+  "closest_to_239_saved_order": [
+    {
+      "maxif": "1536",
+      "maxif_eff": "1536",
+      "maxif_counts": "96.0",
+      "order": "saved",
+      "seed": "",
+      "neurons": "226",
+      "chain_full": "0",
+      "full_refusals": "0",
+      "tp": "500",
+      "fn": "0",
+      "tpr_pct": "100.0",
+      "fp": "333",
+      "n_neg": "63497",
+      "fpr_pct": "0.5244",
+      "fp_src": "226",
+      "n_neg_src": "808",
+      "fpr_guard_pct": "0.1707",
+      "excluded_flagged": "11",
+      "train_s": "9.61",
+      "test_s": "4.67"
+    }
+  ],
+  "non_monotone": [],
+  "runs": [
+    {
+      "maxif": "1536",
+      "maxif_eff": "1536",
+      "maxif_counts": "96.0",
+      "order": "saved",
+      "seed": "",
+      "neurons": "226",
+      "chain_full": "0",
+      "full_refusals": "0",
+      "tp": "500",
+      "fn": "0",
+      "tpr_pct": "100.0",
+      "fp": "333",
+      "n_neg": "63497",
+      "fpr_pct": "0.5244",
+      "fp_src": "226",
+      "n_neg_src": "808",
+      "fpr_guard_pct": "0.1707",
+      "excluded_flagged": "11",
+      "train_s": "9.61",
+      "test_s": "4.67"
+    }
+  ]
+}
