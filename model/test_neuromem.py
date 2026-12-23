@@ -24,7 +24,7 @@ def nm4(**kw):
 Z = [0, 0, 0, 0]
 
 
-# ---------------------------------------------------------------- distance
+#distance
 def test_distance_does_not_wrap():
     nm = nm4()
     nm.learn([5, 0, 0, 0], 1)
@@ -44,7 +44,7 @@ def test_max_distance_256_bytes():
     assert d == 65280 and d < DIST_NONE
 
 
-# ---------------------------------------------------------------- recognize
+#recognize
 def test_empty_chain():
     r = nm4().recognize(Z)
     assert (r.fired, r.nid, r.dist, r.cat, r.n_fired, r.status) == (False, 0, DIST_NONE, 0, 0, "unknown")
@@ -58,7 +58,7 @@ def test_fire_is_strict_less_than():
     assert (r.fired, r.nid, r.dist, r.cat, r.status) == (True, 1, 9, 1, "identified")
 
 
-# ---------------------------------------------------------------- learn, one category
+#learn, one category
 def test_first_learn_commits_with_maxif():
     nm = nm4(max_if=100)
     r = nm.learn([1, 2, 3, 4], 1)
@@ -82,7 +82,7 @@ def test_one_category_commits_only_outside_maxif():
     assert list(nm.aif[:nm.n]) == [10, 10]                # one category: nothing shrinks
 
 
-# ---------------------------------------------------------------- learn, two categories
+#learn, two categories
 def test_wrong_category_shrinks_to_distance_and_new_neuron_gets_dmin():
     nm = nm4(max_if=100)
     nm.learn(Z, 1)
@@ -146,7 +146,7 @@ def test_category_zero_never_commits_only_shrinks():
     assert not nm.learn([90, 90, 90, 90], 0).committed    # nothing fires: still no commit
 
 
-# ---------------------------------------------------------------- ties
+#ties
 def test_tie_lower_category_wins_over_lower_id():
     nm = nm4(max_if=100)
     nm.learn([10, 0, 0, 0], 2)                            # n1 cat 2
@@ -170,7 +170,7 @@ def test_closest_wins_regardless_of_id():
     assert nm.recognize([40, 0, 0, 0]).nid == 2           # D = 40 vs 20
 
 
-# ---------------------------------------------------------------- full chain
+#full chain
 def test_full_chain_refuses_commit_but_still_shrinks():
     nm = nm4(n_neurons=1, max_if=100)
     nm.learn(Z, 1)
@@ -179,7 +179,7 @@ def test_full_chain_refuses_commit_but_still_shrinks():
     assert nm.n == 1 and nm.aif[0] == 30
 
 
-# ---------------------------------------------------------------- inputs
+#inputs
 def test_rejects_bad_inputs():
     nm = nm4()
     with pytest.raises(ValueError):
@@ -196,7 +196,7 @@ def test_rejects_bad_inputs():
         NeuroMem(max_if=2, min_if=3)
 
 
-# ---------------------------------------------------------------- batch and fast paths
+#batch and fast paths
 def random_network(seed, n_vec=300, vec_len=16, cats=(1, 2, 3), max_if=600):
     rng = np.random.default_rng(seed)
     X = rng.integers(0, 64, (n_vec, vec_len)).astype(np.uint8)

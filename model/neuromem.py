@@ -96,7 +96,7 @@ class NeuroMem:
         self.deg = np.zeros(self.n_neurons, bool)
         self.n = 0
 
-    # ---------------------------------------------------------------- helpers
+    #helpers
     def _vec(self, v):
         """Check one input vector and return it as uint8."""
         a = np.asarray(v)
@@ -141,7 +141,7 @@ class NeuroMem:
         key = (d[idx].astype(np.int64) << 32) | (cat[idx].astype(np.int64) << 16) | idx.astype(np.int64)
         return int(idx[np.argmin(key)])
 
-    # ---------------------------------------------------------------- recognize
+    #recognize
     def recognize(self, v):
         """RECOGNIZE one vector. Changes nothing."""
         d = self.distances(v)
@@ -197,7 +197,7 @@ class NeuroMem:
             out["uncertain"][sl] = any_f & (cmin != cmax)
         return out
 
-    # ---------------------------------------------------------------- learn
+    #learn
     def learn(self, v, cat):
         """LEARN one vector with category cat (rules 2-4)."""
         v = self._vec(v)
@@ -265,7 +265,7 @@ class NeuroMem:
         return {"presented": len(X), "learned": len(rows), "committed": committed,
                 "full": full, "n_committed": self.n}
 
-    # ---------------------------------------------------------------- state
+    #state
     def category_register(self):
         """Category registers as the CM1K stores them: category | 0x8000 if degenerate."""
         return (self.cat[:self.n] | (self.deg[:self.n].astype(np.uint16) * DEG_BIT)).astype(np.uint16)
