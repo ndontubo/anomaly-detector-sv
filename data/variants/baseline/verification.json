@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-29 13:59:14",
+  "platform": "macOS-26.4-arm64-arm-64bit-Mach-O",
+  "python": "3.14.3",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "variant": "data/variants/baseline",
+  "maxif": 1536,
+  "reference_run": "data/step5_out/runs/maxif1536_saved.npz",
+  "steps": {
+    "arrays": {
+      "passed": true,
+      "comparisons": [
+        {
+          "new": "data/variants/baseline/step2/train_8bit.npy",
+          "reference": "data/step2_out/train_8bit.npy",
+          "identical": true,
+          "dtype": [
+            "uint8",
+            "uint8"
+          ],
+          "shape": [
+            [
+              1024,
+              2048
+            ],
+            [
+              1024,
+              2048
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/step2/test_8bit.npy",
+          "reference": "data/step2_out/test_8bit.npy",
+          "identical": true,
+          "dtype": [
+            "uint8",
+            "uint8"
+          ],
+          "shape": [
+            [
+              1024,
+              1024
+            ],
+            [
+              1024,
+              1024
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/step2/test_counts.npy",
+          "reference": "data/step2_out/test_counts.npy",
+          "identical": true,
+          "dtype": [
+            "int64",
+            "int64"
+          ],
+          "shape": [
+            [
+              1024,
+              1024
+            ],
+            [
+              1024,
+              1024
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/step2/test_source_only.npy",
+          "reference": "data/step2_out/test_source_only.npy",
+          "identical": true,
+          "dtype": [
+            "int64",
+            "int64"
+          ],
+          "shape": [
+            [
+              1024,
+              1024
+            ],
+            [
+              1024,
+              1024
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/train_vectors.npy",
+          "reference": "data/step3_out/train_vectors.npy",
+          "identical": true,
+          "dtype": [
+            "uint8",
+            "uint8"
+          ],
+          "shape": [
+            [
+              128777,
+              256
+            ],
+            [
+              128777,
+              256
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/test_vectors.npy",
+          "reference": "data/step3_out/test_vectors.npy",
+          "identical": true,
+          "dtype": [
+            "uint8",
+            "uint8"
+          ],
+          "shape": [
+            [
+              64009,
+              256
+            ],
+            [
+              64009,
+              256
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/test_labels.npy",
+          "reference": "data/step3_out/test_labels.npy",
+          "identical": true,
+          "dtype": [
+            "int8",
+            "int8"
+          ],
+          "shape": [
+            [
+              64009
+            ],
+            [
+              64009
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/test_source_counts.npy",
+          "reference": "data/step3_out/test_source_counts.npy",
+          "identical": true,
+          "dtype": [
+            "int32",
+            "int32"
+          ],
+          "shape": [
+            [
+              64009
+            ],
+            [
+              64009
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/train_positions.npy",
+          "reference": "data/step3_out/train_positions.npy",
+          "identical": true,
+          "dtype": [
+            "int16",
+            "int16"
+          ],
+          "shape": [
+            [
+              128777,
+              2
+            ],
+            [
+              128777,
+              2
+            ]
+          ]
+        },
+        {
+          "new": "data/variants/baseline/test_positions.npy",
+          "reference": "data/step3_out/test_positions.npy",
+          "identical": true,
+          "dtype": [
+            "int16",
+            "int16"
+          ],
+          "shape": [
+            [
+              64009,
+              2
+            ],
+            [
+              64009,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "retraining": {
+      "passed": true,
+      "exit_code": 0,
+      "expected": {
+        "neurons": 226,
+        "tp": 500,
+        "fp": 333
+      },
+      "got": {
+        "neurons": 226,
+        "tp": 500,
+        "fp": 333
+      }
+    },
+    "fields": {
+      "passed": true,
+      "new_run": "data/variants/baseline/step5/runs/maxif1536_saved.npz",
+      "fields": {
+        "protos": true,
+        "aif": true,
+        "cat": true,
+        "deg": true,
+        "fired": true,
+        "nid": true,
+        "dist": true
+      }
+    }
+  },
+  "passed": true
+}

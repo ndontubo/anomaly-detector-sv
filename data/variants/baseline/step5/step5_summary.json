@@ -37,8 +37,8 @@
       "n_neg_src": "808",
       "fpr_guard_pct": "0.1707",
       "excluded_flagged": "11",
-      "train_s": "9.61",
-      "test_s": "4.67"
+      "train_s": "10.12",
+      "test_s": "4.77"
     }
   ],
   "non_monotone": [],
@@ -62,8 +62,8 @@
       "n_neg_src": "808",
       "fpr_guard_pct": "0.1707",
       "excluded_flagged": "11",
-      "train_s": "9.61",
-      "test_s": "4.67"
+      "train_s": "10.12",
+      "test_s": "4.77"
     }
   ]
 }
