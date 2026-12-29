@@ -91,5 +91,174 @@ Reproduce:
     python model/step4_smoke.py --maxif 3000
     python model/step4_smoke.py --maxif 400 --check 20000 --out data/step4_out_maxif400
 
+### Phase 5: Calibration against the paper (in progress)
+
+#### Calibration sweep (complete)
+
+Inputs: the Phase 3 windows in `data/step3_out/`, built from detector SGM105211 (7,077 one-second spectra, mean 27.48 counts/s) with gain 16 and 16×16 windows at stride 4 along channel and time.
+- Training set: 128,777 windows from the first 2,048 seconds.
+- Test set: 64,009 windows from the next 1,024 seconds. The simulated source (Poisson mean 20 counts/s, peak at channel 100, σ = 4.3 channels) is in test seconds 512–1023.
+- Test labels: 500 anomaly windows, 12 unscored windows, 63,497 background windows.
+- MinIF = 2. With one training category, no influence field ever shrinks, so MinIF 2 is never reached.
+
+Scripts and runs:
+- `model/step5_calibrate.py` trains the NeuroMem model (`model/neuromem.py`) on the 128,777 training windows at one MaxIF value per run and scores the 64,009 test windows.
+  - Each run adds one row to `data/step5_out/sweep.csv`.
+  - Each run saves the committed neurons and the per-test-window results (fired or not fired, winning neuron, distance) to `data/step5_out/runs/maxif<MaxIF>_<order>[_s<seed>].npz`.
+- Runs completed:
+  - 43 runs at MaxIF 1200 to 1872 in steps of 16, saved training order.
+  - 10 runs at MaxIF 1520 and MaxIF 1536 with shuffled training order, seeds 1 to 5.
+  - 2 runs at MaxIF 1520 and MaxIF 1536 with reverse training order.
+- `model/step5_analyze.py` reads `data/step5_out/sweep.csv` and `data/step5_out/runs/maxif1536_saved.npz` without retraining. It writes to `data/step5_out/`:
+  - `step5_calibration.png` and `step5_fp_maxif1536.png`
+  - `fp_windows_maxif1536.csv`, `fp_by_channel_maxif1536.csv` and `fp_summary_maxif1536.json`
+
+Results at MaxIF 1536, the MaxIF value with the neuron count closest to the paper's 239 neurons:
+
+| | This replication (MaxIF 1536) | Paper |
+| --- | --- | --- |
+| Neurons committed | 226 | 239 |
+| True positive rate | 100% (500 of 500 anomaly windows) | 99.80% |
+| False positive rate | 0.52% (333 of 63,497 background windows) | 0.08% |
+
+Neurons committed against MaxIF, saved training order:
+
+| MaxIF | Count threshold (MaxIF ÷ 16) | Neurons committed |
+| --- | --- | --- |
+| 1200 to 1376 | 75 to 86 counts | 1,024 (chain full) |
+| 1392 | 87 counts | 1,003 |
+| 1520 | 95 counts | 274 |
+| 1536 | 96 counts | 226 |
+| 1872 | 117 counts | 1 |
+
+Findings from the sweep:
+
+**The trained network acts as a total-count threshold.**
+- In the saved training order, the first training window (channels 1–16, seconds 0–15) holds zero counts. Neuron 1 is therefore the all-zero window, with influence field MaxIF.
+- 61,986 of the 128,777 training windows (48.1%) hold zero counts.
+- With gain 16, the L1 distance between a window and the all-zero neuron equals 16 × the total counts in the window. A training window with fewer than MaxIF ÷ 16 counts fires neuron 1 and commits no new neuron.
+- At MaxIF 1536 the count threshold is 96 counts. The training set holds 225 distinct windows with 96 or more counts. The smallest L1 distance between two of the 225 windows is 1,712, larger than MaxIF 1536, so each of the 225 windows commits a neuron.
+- Neurons committed = 1 + 225 = 226.
+
+**239 neurons cannot be reached with detector SGM105211 and gain 16.**
+- Every pixel value is a multiple of 16, so every L1 distance is a multiple of 16. MaxIF therefore changes the count threshold only in steps of 1 count.
+- MaxIF 1505 to 1520 gives a threshold of 95 counts: 273 distinct training windows with 95 or more counts, so 274 neurons.
+- MaxIF 1521 to 1536 gives a threshold of 96 counts: 225 distinct training windows, so 226 neurons.
+- No MaxIF value gives a neuron count between 226 and 274.
+
+**Training order changes the network only through the first training window.**
+- Shuffle seeds 3 and 5 put an all-zero window first. Both gave the same results as the saved order: 274 neurons at MaxIF 1520, 226 neurons at MaxIF 1536, and the same 333 false positives at MaxIF 1536.
+- Shuffle seeds 1 and 4 put a window with 2 counts first: 266 neurons (seed 1) and 269 neurons (seed 4) at MaxIF 1536.
+- Shuffle seed 2 put a window with 32 counts first: the 1,024-neuron chain filled at MaxIF 1520 and at MaxIF 1536.
+- The reverse training order also starts with an all-zero window: the last window of the saved order, at channels 1009–1024 and seconds 2032–2047. The reverse order gave 274 neurons at MaxIF 1520, and 226 neurons with 333 false positives at MaxIF 1536, identical to the saved order.
+
+**The gain of 16 cancels out of the results.**
+- The largest pixel value is 80 (5 counts) in the training windows and 128 (8 counts) in the test windows. No pixel saturates at 255.
+- Every L1 distance therefore equals 16 × the distance in counts. A different linear gain without saturation rescales MaxIF and leaves neuron counts, true positives and false positives unchanged.
+
+**The true positive rate is 100% (500 of 500) in all 43 runs at MaxIF 1200 to 1872.**
+
+![Neurons committed against MaxIF, and false positive rate against neurons committed](docs/figures/step5_calibration.png)
+
+Left panel: neurons committed against MaxIF for the saved training order and the shuffled training orders, with the paper's 239 neurons marked. Right panel: false positive rate against neurons committed, scored over all background windows and over source-free background windows only, with the paper's result (239 neurons, 0.08%) marked.
+
+False positives at MaxIF 1536 (333 windows):
+
+**226 source-spillover false positives:** background-labelled test windows with injected source counts.
+- All 226 windows start at channels 65 to 128: 99 windows start at channels 65–96, and 127 windows start at channels 97–128.
+- During the source seconds, test windows starting at channel 101 (channels 101–116) average 142.9 injected counts, above the 96-count threshold.
+- 808 background windows hold at least 1 injected count.
+
+**107 pure-background false positives:** background windows with zero injected counts.
+- The 107 windows are exactly the 107 source-free test windows with 96 or more counts. The 225 stored high-count neurons fire for 0 of the 107 windows.
+- All 107 windows lie within channels 29 to 72 and hold 96 to 113 counts.
+- 35 of the 107 windows end before test second 512. The other 72 windows overlap or follow test second 512.
+
+**False positive rate with the source-spillover windows excluded:** 107 of 62,689 source-free background windows = 0.17%, 2.1 times the paper's 0.08%.
+
+![Flagged test windows by time and channel, and counts per source-free background window](docs/figures/step5_fp_maxif1536.png)
+
+Left panel: test time against channel for the 500 true positives, the 226 source-spillover false positives and the 107 pure-background false positives. Right panel: number of source-free background windows against counts per window, flagged and not flagged, with the 96-count threshold marked.
+
+#### Why the results need further checks
+
+The neuron count (226 against 239) and the false positive rate (0.52% against 0.08%) differ from the paper. The paper does not state:
+- the labelling rule for windows next to the source channel
+- the 8-bit conversion
+- the source width σ in channels
+- MaxIF
+
+Re-reading the paper (Zhou & Abbaszadeh, IEEE NSS/MIC 2020) and the dataset paper (Romanchek, Liu & Abbaszadeh, PLoS ONE 15(1): e0228048, 2020) gives four candidate explanations:
+
+**Scoring of windows next to channel 100.**
+- The paper labels a window an anomaly when the window includes the source channel, and background when the window does not include the source channel.
+- Under the paper's rule, the 125 test windows starting at channel 101 during the source seconds (channels 101–116, mean 142.9 injected counts) are background. The anomaly windows starting at channel 85 (channels 85–100) average 178.6 injected counts.
+- A count threshold cannot separate windows averaging 142.9 injected counts from windows averaging 178.6 injected counts.
+- Flagging the 125 windows starting at channel 101 alone gives a false positive rate of 0.20% (125 of 63,497), above the paper's 0.08%.
+
+**Dataset.**
+- The paper reports 14,077 spectra at 40 ± 16 counts/s.
+- The full S1 Table, with detectors SGM105211 and SGM104101 interleaved, has 14,077 rows at 40.3 ± 15.6 counts/s.
+- This replication uses detector SGM105211 alone: 7,077 spectra at 27.48 counts/s.
+
+**8-bit conversion.** The paper used MATLAB and does not name the conversion. Three common MATLAB conversions differ from the fixed gain of 16:
+- `uint8(counts)` keeps raw counts (gain 1, saturation at 255).
+- `im2uint8` applied to a double-precision image sets every pixel with 1 or more counts to 255.
+- `im2uint8(mat2gray(image))` rescales each image linearly from the image's own minimum and maximum to 0–255.
+
+A conversion giving exactly 239 neurons would be strong evidence for the paper's conversion.
+
+**Source simulation.**
+- The PLoS ONE source model draws detected counts as geometric efficiency × Poisson(activity × 1 s), with activity 2.2 mCi.
+- At 2.2 mCi the Poisson spread is 1.1 × 10⁻⁴ relative, so detected counts round to 20 in every second.
+- This replication draws Poisson(20) counts per second.
+- The source peak channel (s100 = 0-based index 99, or a neighbouring channel) and σ (4.3 channels) set the number of injected counts in the windows next to channel 100. Under the paper's labelling rule, σ and the peak channel therefore change the false positive rate.
+
+#### Setup for the checks (complete)
+
+Folder `model/step5_test_scripts/` holds configurable copies of the Phase 2, Phase 3 and Phase 5 scripts. Every default setting equals the value in the main pipeline. The main scripts (`model/step2_build_images.py`, `model/step3_windows.py`, `model/step5_calibrate.py`) are unchanged.
+
+| Script | Purpose | Settings added |
+| --- | --- | --- |
+| `model/step5_test_scripts/step2_build_images.py` | Copy of `model/step2_build_images.py` | `--detector` (`SGM105211`, `SGM104101` or `all`), `--order` (`time` or `file`), `--offset`, `--n-train`, `--n-test`, `--keep-overflow`, `--source-model` (`poisson` or `constant`), `--rate`, `--center`, `--sigma`, `--seed`, `--src-start`, `--src-stop`, `--convert` (`auto`, `gain<N>`, `uint8`, `im2uint8`, `mat2gray_per_image`, `mat2gray_train_max`) |
+| `model/step5_test_scripts/step3_windows.py` | Copy of `model/step3_windows.py` | `--window`, `--stride`, `--train-stride`, `--time-rule` (`full` or `partial`), `--no-train` |
+| `model/step5_test_scripts/build_variant.py` | Runs `model/step5_test_scripts/step2_build_images.py` and `model/step5_test_scripts/step3_windows.py` in one command. Writes `data/variants/<name>/` in the format of `data/step3_out/`, plus `data/variants/<name>/variant_params.json` with every setting | `--test-only` (saves only the test windows, after checking that the training windows equal `data/step3_out/train_vectors.npy`), `--train-from`, `--force`, `--no-plot` |
+| `model/step5_test_scripts/step5_calibrate.py` | Copy of `model/step5_calibrate.py` for variants | Reads the gain from `data/variants/<name>/step2/step2_params.json`. Accepts conversions without a fixed gain (`maxif_counts` left blank). Takes the vector length from the data (window sizes up to 16×16). Refuses `--test-only` variants. |
+
+Verification of the copies with default settings, run in the Linux virtual machine of the Claude desktop app:
+- `model/step5_test_scripts/build_variant.py baseline` reproduced all 10 arrays byte for byte:
+  - in `data/step2_out/`: `train_8bit.npy`, `test_8bit.npy`, `test_counts.npy`, `test_source_only.npy`
+  - in `data/step3_out/`: `train_vectors.npy`, `test_vectors.npy`, `test_labels.npy`, `test_source_counts.npy`, `train_positions.npy`, `test_positions.npy`
+- `model/step5_test_scripts/step5_calibrate.py` on `data/variants/baseline/` at MaxIF 1536 committed 226 neurons. The prototypes, influence fields, categories, degenerate flags and per-test-window results equal `data/step5_out/runs/maxif1536_saved.npz`.
+
+Verification on the Mac:
+- `model/step5_test_scripts/build_variant.py baseline` printed the expected summary: 7,077 spectra, gain 16, σ 4.3, 44,032 distinct training windows, labels 500 / 12 / 63,497.
+- The array comparison and the MaxIF 1536 retraining on the Mac are not yet run.
+
+#### Planned checks
+
+Run order:
+1. `check_scoring.py` first. The labelling rule selected by `check_scoring.py` is used by `check_pipeline.py` and `check_source.py`.
+2. `check_pipeline.py`.
+3. `check_source.py`, on the pipeline variant selected by `check_pipeline.py`.
+
+| Script | Question | Retraining | Tests | Planned output files |
+| --- | --- | --- | --- | --- |
+| `check_scoring.py` | Does a different labelling rule for windows next to channel 100 explain the false positive rate of 0.52% against 0.08%? | None. Reads `data/step5_out/runs/maxif1536_saved.npz` and `data/step3_out/` | (1) False positive rate under 7 labelling rules: strict (current); a guard band of 1 stride and of 2 strides around the anomaly windows; anomaly labels from injected-count thresholds of 1, 10, 32 and 64 counts. (2) The counting rules for anomaly and background windows that turn each true positive rate and false positive rate in Tables II and III of the paper into an exact ratio, for example 99.80% = 499 / 500. (3) Clopper-Pearson 95% confidence intervals for 500 of 500 and 499 of 500. (4) Test-time distribution of the 107 pure-background false positives. | `scoring_rules.csv` (one row per labelling rule: true positives, false positives, true positive rate, false positive rate); `denominators.csv` (one row per Table II / Table III cell and counting rule: anomaly and background window counts, match or no match to the paper); summary JSON |
+| `check_pipeline.py` | Do the paper's dataset and 8-bit conversion differ from the dataset and 8-bit conversion of this replication? | Yes: a MaxIF sweep per variant | Target: exactly 239 neurons. Variants: (1) detectors SGM105211 and SGM104101 pooled, SGM105211 alone, SGM104101 alone. (2) Time order against file order. (3) Training block offset. (4) 8-bit conversions `uint8`, `im2uint8`, `mat2gray_per_image`, `mat2gray_train_max`, gain 8 and gain 32, each run first at the CM1K default MaxIF 16,384 (0x4000). (5) Training stride 1, 2, 4, 8 and 16. (6) Overflow channel 1024 kept. | `pipeline_variants.csv` (one row per variant: neurons committed at MaxIF 16,384; the MaxIF with the neuron count closest to 239; neuron count, true positive rate and false positive rate at the closest-to-239 MaxIF); plot of neurons committed against MaxIF, one line per variant |
+| `check_source.py` | Does the simulated source of this replication differ from the paper's simulated source? | None. Rebuilds only the test image (`build_variant.py --test-only`) and scores the test windows with the neurons trained on the pipeline variant selected by `check_pipeline.py` (at present, the 226 neurons in `data/step5_out/runs/maxif1536_saved.npz`) | (1) σ = 3.0, 4.3 and 7.5 channels. (2) Peak channel 99, 100, 101 and 102. (3) Poisson(20) counts per second against a constant 20 counts per second. (4) 100 or more injection seeds. | `source_variants.csv` (one row per setting: true positive rate, false positive rate, injected counts in the windows starting at channels 81, 101 and 105); seed-spread summary (median and 95% range of the true positive rate and the false positive rate) |
+| `model/test_neuromem.py` (additions) | Does `model/neuromem.py` follow the CM1K rules? | None | (1) RBF mode, L1 distance, strict firing (distance < influence field), influence field = MaxIF for a neuron committed when no neuron fires. (2) A second training pass over the 128,777 training windows commits 0 new neurons. | pytest pass or fail |
+
+Reproduce:
+
+    python model/step5_calibrate.py --maxif 1200:1872:16
+    python model/step5_calibrate.py --maxif 1520 1536 --order shuffle --seed 1 2 3 4 5
+    python model/step5_calibrate.py --maxif 1520 1536 --order reverse
+    python model/step5_analyze.py
+    python model/step5_test_scripts/build_variant.py baseline
+    python model/step5_test_scripts/step5_calibrate.py --in data/variants/baseline --maxif 1536
+
 ### Next
-Phase 5: tune MaxIF to about 239 neurons and compare TPR and FPR with the paper.
+1. On the Mac, run the array comparison and `python model/step5_test_scripts/step5_calibrate.py --in data/variants/baseline --maxif 1536`. Confirm 226 neurons, 500 true positives and 333 false positives.
+2. Write and run `check_scoring.py`, then `check_pipeline.py`, then `check_source.py`.
+3. Record the final MaxIF, MinIF, 8-bit conversion, σ and labelling rule in the project's data-sources doc.
