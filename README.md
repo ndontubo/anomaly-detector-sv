@@ -225,15 +225,11 @@ Folder `model/step5_test_scripts/` holds configurable copies of the Phase 2, Pha
 | `model/step5_test_scripts/build_variant.py` | Runs `model/step5_test_scripts/step2_build_images.py` and `model/step5_test_scripts/step3_windows.py` in one command. Writes `data/variants/<name>/` in the format of `data/step3_out/`, plus `data/variants/<name>/variant_params.json` with every setting | `--test-only` (saves only the test windows, after checking that the training windows equal `data/step3_out/train_vectors.npy`), `--train-from`, `--force`, `--no-plot` |
 | `model/step5_test_scripts/step5_calibrate.py` | Copy of `model/step5_calibrate.py` for variants | Reads the gain from `data/variants/<name>/step2/step2_params.json`. Accepts conversions without a fixed gain (`maxif_counts` left blank). Takes the vector length from the data (window sizes up to 16×16). Refuses `--test-only` variants. |
 
-Verification of the copies with default settings, run in the Linux virtual machine of the Claude desktop app:
+Verification of the copies with default settings, run on the Mac:
 - `model/step5_test_scripts/build_variant.py baseline` reproduced all 10 arrays byte for byte:
   - in `data/step2_out/`: `train_8bit.npy`, `test_8bit.npy`, `test_counts.npy`, `test_source_only.npy`
   - in `data/step3_out/`: `train_vectors.npy`, `test_vectors.npy`, `test_labels.npy`, `test_source_counts.npy`, `train_positions.npy`, `test_positions.npy`
-- `model/step5_test_scripts/step5_calibrate.py` on `data/variants/baseline/` at MaxIF 1536 committed 226 neurons. The prototypes, influence fields, categories, degenerate flags and per-test-window results equal `data/step5_out/runs/maxif1536_saved.npz`.
-
-Verification on the Mac:
-- `model/step5_test_scripts/build_variant.py baseline` printed the expected summary: 7,077 spectra, gain 16, σ 4.3, 44,032 distinct training windows, labels 500 / 12 / 63,497.
-- The array comparison and the MaxIF 1536 retraining on the Mac are not yet run.
+- `model/step5_test_scripts/step5_calibrate.py` on `data/variants/baseline/` at MaxIF 1536 committed 226 neurons, with 500 of 500 true positives and 333 false positives. The prototypes, influence fields, categories, degenerate flags and per-test-window results equal `data/step5_out/runs/maxif1536_saved.npz`.
 
 #### Planned checks
 
