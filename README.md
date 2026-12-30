@@ -255,6 +255,5 @@ Reproduce:
     python model/step5_test_scripts/step5_calibrate.py --in data/variants/baseline --maxif 1536
 
 ### Next
-1. On the Mac, run the array comparison and `python model/step5_test_scripts/step5_calibrate.py --in data/variants/baseline --maxif 1536`. Confirm 226 neurons, 500 true positives and 333 false positives.
-2. Write and run `check_scoring.py`, then `check_pipeline.py`, then `check_source.py`.
-3. Record the final MaxIF, MinIF, 8-bit conversion, σ and labelling rule in the project's data-sources doc.
+1. Write and run `check_scoring.py`, then `check_pipeline.py`, then `check_source.py`.
+2. Record the final MaxIF, MinIF, 8-bit conversion, σ and labelling rule in the project's data-sources doc.
