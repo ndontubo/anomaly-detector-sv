@@ -63,7 +63,7 @@ def load_inputs(args):
     p2 = json.loads((step2 / "step2_params.json").read_text())
     gain = p2["scaling"]["gain"]
     vectors = np.load(step3 / "test_vectors.npy")
-    p3 = json.loads((step / "step3_params.json").read_text())
+    p3 = json.loads((step3 / "step3_params.json").read_text())
     return dict(
         flagged=~np.load(args.run)["fired"], # True = flagged as anomaly
         pos=np.load(step3 / "test_positions.npy"), # (row0, sec0), 0-based
@@ -76,7 +76,7 @@ def load_inputs(args):
         test_counts=np.load(step2 / "test_counts.npy"), # test image counts, background + source
         test_source=np.load(step2 / "test_source_only.npy"), # injected source counts alone
         train_8bit=np.load(step2 / "train_8bit.npy"), # training image, 8-bit
-        window=p3["window"], # 16 = window in size in channels and seconds
+        window=p3["window"], # 16 = window size in channels and seconds
         stride=p3["stride_channel"], # 4 = stride along channel and time
     )
     
@@ -114,8 +114,8 @@ def score(labels, flagged):
     """scores # of true positives, # of false positives and both tpr and fpr for one label array.
     """
     is_anomaly, is_background = labels == 1, labels == 0
-    tp = int(flagged[is_anomaly.sum()])
-    fp = int(flagged[is_background.sum()])
+    tp = int(flagged[is_anomaly].sum())
+    fp = int(flagged[is_background].sum())
     return dict(n_anomaly=int(is_anomaly.sum()), n_background=int(is_background.sum()), n_unscored=int((labels == -1).sum()), tp=tp, fp=fp, tpr_pct=round(100 * tp / is_anomaly.sum(), 3), fpr_pct=round(100 * fp / is_background.sum(), 4))
 
 def testing_labelling_rules(data):
@@ -126,23 +126,23 @@ def testing_labelling_rules(data):
     rules = {
         "strict": data["labels"],
         "guard1": guard_labels(data["labels"], data["pos"], data["src_seconds"], data["window"], data["stride"], n_strides=1), 
-        "gaurd2": guard_labels(data["labels"], data["pos"], data["src_seconds"], data["window"], data["stride"], n_strides=2),
+        "guard2": guard_labels(data["labels"], data["pos"], data["src_seconds"], data["window"], data["stride"], n_strides=2),
     }
     for k in (1, 10, 32, 64):
         rules[f"count_ge_{k}"] = count_labels(data["src_counts"], k)
     
     rows = [dict(rule=name, **score(lab, data["flagged"])) for name, lab in rules.items()]
     
-    # these rules must be matching the phase 5 results at MaxIF = 1536
+    # the strict rule must be matching the phase 5 results at MaxIF = 1536
     strict = rows[0]
     expected = dict(n_anomaly=500, n_background=63497, n_unscored=12, tp=500, fp=333)
     got = {key: strict[key] for key in expected}
     if got != expected:
-        raise SystemExit(f"this rule is not able to reproduce the Phase 5 result: expected {expected}, returned {got}")
+        raise SystemExit(f"strict rule is not able to reproduce the Phase 5 result: expected {expected}, returned {got}")
     return rows
 
 def write_csv(path, rows):
-    """Write a list of dicts with identical keys to the CSV file selected
+    """Write a list of dicts with identical keys to the CSV file that is in the function variable path
     """
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -151,7 +151,7 @@ def write_csv(path, rows):
 
     
 def main():
-    """
+    """Parse the arguments, load the inputs, run the tests and write the output files.
     1. make sure to check and run test 1 before writing test 2 and the next tests, i am going to now test this first test
     """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -172,7 +172,7 @@ def main():
     for r in rule_rows:
         print(f"  {r['rule']:<12} {r['n_anomaly']:>7} {r['n_background']:>10} {r['n_unscored']:>8} "
               f"{r['tp']:>5} {r['fp']:>5} {r['tpr_pct']:>8.2f} {r['fpr_pct']:>8.3f}")
-     # to add: tests 2-4 and summary.json go here
+    # to add: tests 2-4 and summary.json go here
 
 if __name__ == "__main__":
     main()
