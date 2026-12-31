@@ -116,7 +116,7 @@ def score(labels, flagged):
     is_anomaly, is_background = labels == 1, labels == 0
     tp = int(flagged[is_anomaly.sum()])
     fp = int(flagged[is_background.sum()])
-    return dict(n_anomaly=int(is_anomaly.sum()), n_background=int(is_background.sum()), n_unscored=int((labels == -1).sum()), tp=tp, fp=fp, tpr_pct=round(100* tp/is_anomaly.sum(), 3), tpr_pct=round(100* tp/is_background.sum(), 4))
+    return dict(n_anomaly=int(is_anomaly.sum()), n_background=int(is_background.sum()), n_unscored=int((labels == -1).sum()), tp=tp, fp=fp, tpr_pct=round(100* tp/is_anomaly.sum(), 3), fpr_pct=round(100* tp/is_background.sum(), 4))
 
 def testing_labelling_rules(data):
     """Test 1: score the saved run under 7 labelling rules. Returns 1 row per rule.
