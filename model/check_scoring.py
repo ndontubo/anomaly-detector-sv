@@ -120,6 +120,8 @@ def score(labels, flagged):
 
 def testing_labelling_rules(data):
     """Test 1: score the saved run under 7 labelling rules. Returns 1 row per rule.
+    Strict check stops the script if data/step5_out/runs/maxif1536_saved.npz or the data/step3_out/ files differ from the files behind the Phase 5 result.
+    Without the strict check, every other number in scoring_rules.csv would be compared against the wrong baseline. 
     """
     rules = {
         "strict": data["labels"],
@@ -138,10 +140,20 @@ def testing_labelling_rules(data):
     if got != expected:
         raise SystemExit(f"this rule is not able to reproduce the Phase 5 result: expected {expected}, returned {got}")
     return rows
-    
+
+def write_csv(path, rows):
+    """Write a list of dicts with identical keys to the CSV file selected
+    """
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
 
     
 def main():
+    """
+    1. make sure to check and run test 1 before writing test 2 and the next tests, i am going to now test this first test
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", default="data/step5_out/runs/maxif1536_saved.npz")
     ap.add_argument("--step2", default="data/step2_out")
@@ -151,8 +163,16 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     data = load_inputs(args)
-    # tests 1-4 and summary.json go here (guide sections 3-7)
-
+    # tests 1-4 and summary.json go here (guide sections 3-7) => these are the labelling rules
+    rule_rows = testing_labelling_rules(data)
+    write_csv(out / "scoring_rules.csv", rule_rows)
+    print("test1: false positive rate evaluated/tested under the 7 labelling rules (paper fpr: 0.08%)")
+    print(f"  {'rule':<12} {'anomaly':>7} {'background':>10} {'unscored':>8} {'TP':>5} {'FP':>5} "
+          f"{'TPR%':>8} {'FPR%':>8}")
+    for r in rule_rows:
+        print(f"  {r['rule']:<12} {r['n_anomaly']:>7} {r['n_background']:>10} {r['n_unscored']:>8} "
+              f"{r['tp']:>5} {r['fp']:>5} {r['tpr_pct']:>8.2f} {r['fpr_pct']:>8.3f}")
+     # to add: tests 2-4 and summary.json go here
 
 if __name__ == "__main__":
     main()
